@@ -1,0 +1,4 @@
+Significance: patch
+Type: fix
+
+Style the order confirmation email verification field to match the block checkout fields.

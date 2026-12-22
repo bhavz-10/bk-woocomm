@@ -101,6 +101,15 @@ test( 'guest shopper can verify their email address after the grace period', asy
 		).toBeVisible();
 	} );
 
+	await test.step( 'email verification field matches the block checkout fields', async () => {
+		// The field should have a solid 1px border with rounded corners, like the
+		// block checkout fields, not the browser default inset border.
+		const emailField = page.getByLabel( 'Email address' );
+		await expect( emailField ).toHaveCSS( 'border-top-style', 'solid' );
+		await expect( emailField ).toHaveCSS( 'border-top-width', '1px' );
+		await expect( emailField ).toHaveCSS( 'border-top-left-radius', '4px' );
+	} );
+
 	await test.step( 'supply incorrect email address for the order, error', async () => {
 		// Supplying an email address other than the actual order billing email address will take them back to the same
 		// page with an error message.
