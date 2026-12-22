@@ -1,6 +1,7 @@
 /**
  * External dependencies
  */
+import type { Locator } from '@playwright/test';
 import { getProductAttributeIds, test, expect } from '@woocommerce/e2e-utils';
 
 test.describe( 'woocommerce/product-filters - Frontend', () => {
@@ -147,6 +148,91 @@ test.describe( 'woocommerce/product-filters - Frontend', () => {
 			const products = page.locator( '.wc-block-product' );
 
 			await expect( products ).toHaveCount( 2 );
+		} );
+	} );
+
+	test.describe( 'Price slider', () => {
+		test( 'handles cannot cross and products match the selected range', async ( {
+			page,
+			createPost,
+		} ) => {
+			const { link } = await createPost( 'price-slider' );
+			await page.goto( link );
+
+			const sliderRange = '.wc-block-product-filter-price-slider__range';
+			const minInput = page
+				.locator( `${ sliderRange } input.min[type="range"]` )
+				.first();
+			const maxInput = page
+				.locator( `${ sliderRange } input.max[type="range"]` )
+				.first();
+
+			// The handles are driven through input events, so wait for them to
+			// be in the DOM rather than visible.
+			await minInput.waitFor( { state: 'attached' } );
+			await maxInput.waitFor( { state: 'attached' } );
+
+			const minRange = Number( await minInput.getAttribute( 'min' ) );
+			const maxRange = Number( await maxInput.getAttribute( 'max' ) );
+			expect( maxRange ).toBeGreaterThan( minRange );
+
+			// Simulate a drag by setting the value and firing the input event
+			// the slider listens for.
+			const dragHandleTo = ( handle: Locator, value: number ) =>
+				handle.evaluate( ( element, next ) => {
+					const input = element as HTMLInputElement;
+					input.value = String( next );
+					input.dispatchEvent(
+						new Event( 'input', { bubbles: true } )
+					);
+				}, value );
+
+			// Drag the max handle down past the min handle: it stops above it.
+			await dragHandleTo( maxInput, minRange );
+			await expect
+				.poll( async () => Number( await maxInput.inputValue() ) )
+				.toBeGreaterThan( Number( await minInput.inputValue() ) );
+
+			// Drag the min handle up past the max handle: it stops below it.
+			await dragHandleTo( minInput, maxRange );
+			await expect
+				.poll( async () => Number( await minInput.inputValue() ) )
+				.toBeLessThan( Number( await maxInput.inputValue() ) );
+
+			// The products shown match the slider's range. Filter to the lower
+			// half and apply it (the slider navigates on mouseup).
+			const midpoint = Math.floor( ( minRange + maxRange ) / 2 );
+			await dragHandleTo( minInput, minRange );
+			await dragHandleTo( maxInput, midpoint );
+			await maxInput.dispatchEvent( 'mouseup' );
+
+			// The filter is bound to a collection instance, so the applied
+			// parameter carries a per-instance prefix.
+			await page.waitForURL( ( url ) =>
+				[ ...url.searchParams.keys() ].some( ( key ) =>
+					key.endsWith( 'max_price' )
+				)
+			);
+
+			const selectedMax = Number( await maxInput.inputValue() );
+			const products = page.locator( '.wc-block-product' );
+			await expect( products.first() ).toBeVisible();
+
+			const productCount = await products.count();
+			expect( productCount ).toBeGreaterThan( 0 );
+
+			for ( let index = 0; index < productCount; index++ ) {
+				const amounts = await products
+					.nth( index )
+					.locator( '.woocommerce-Price-amount' )
+					.allInnerTexts();
+				const prices = amounts
+					.map( ( text ) => Number( text.replace( /[^0-9.]/g, '' ) ) )
+					.filter( ( value ) => ! Number.isNaN( value ) );
+				// The lowest shown price is the one the filter matches against.
+				const effectivePrice = Math.min( ...prices );
+				expect( effectivePrice ).toBeLessThanOrEqual( selectedMax );
+			}
 		} );
 	} );
 

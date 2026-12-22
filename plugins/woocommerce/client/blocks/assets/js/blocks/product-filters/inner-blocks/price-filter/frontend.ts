@@ -168,11 +168,29 @@ const productFilterPriceStore = {
 		},
 		setMin: ( e: HTMLElementEvent< HTMLInputElement > ) => {
 			const price = parseInt( e.target.value, 10 );
-			actions.setPrice( 'min', price );
+			const isRange = e.target.type === 'range';
+			actions.setPrice(
+				'min',
+				isRange ? Math.min( price, state.maxPrice - 1 ) : price
+			);
+			// Snap the range handle back when its value is rejected; the state
+			// binding alone does not re-render it.
+			if ( isRange ) {
+				e.target.value = String( state.minPrice );
+			}
 		},
 		setMax: ( e: HTMLElementEvent< HTMLInputElement > ) => {
 			const price = parseInt( e.target.value, 10 );
-			actions.setPrice( 'max', price );
+			const isRange = e.target.type === 'range';
+			actions.setPrice(
+				'max',
+				isRange ? Math.max( price, state.minPrice + 1 ) : price
+			);
+			// Snap the range handle back when its value is rejected; the state
+			// binding alone does not re-render it.
+			if ( isRange ) {
+				e.target.value = String( state.maxPrice );
+			}
 		},
 	},
 };
