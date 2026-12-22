@@ -1,0 +1,4 @@
+Significance: patch
+Type: fix
+
+Stop a Product Filters price slider handle from being dragged past the other one.
