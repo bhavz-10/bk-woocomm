@@ -1,0 +1,4 @@
+Significance: patch
+Type: fix
+
+Make the selected Product Gallery thumbnail visible on images with transparent backgrounds.

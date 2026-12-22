@@ -295,8 +295,9 @@ $dialog-padding: 20px;
 	cursor: default;
 }
 
-// Overlay style: darkens the active thumbnail
+// Overlay style: darkens the active thumbnail. The background covers the transparent parts of the image.
 :where(.wc-block-product-gallery-thumbnails--active-overlay .wc-block-product-gallery-thumbnails__thumbnail__image--is-active) {
+	background-color: rgb(0 0 0 / 20%);
 	filter: brightness(0.8);
 }
 

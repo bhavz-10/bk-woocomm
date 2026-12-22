@@ -77,6 +77,29 @@ test.describe( 'Product Gallery Thumbnails block', () => {
 			);
 
 			await expect( thumbnailsCount ).toHaveCount( 4 );
+
+			const activeThumbnail = thumbnailsContainer.locator(
+				'.wc-block-product-gallery-thumbnails__thumbnail__image--is-active'
+			);
+			const inactiveThumbnail = thumbnailsContainer
+				.locator(
+					'.wc-block-product-gallery-thumbnails__thumbnail__image:not(.wc-block-product-gallery-thumbnails__thumbnail__image--is-active)'
+				)
+				.first();
+
+			// The background darkens the transparent parts of the image, and the filter darkens the rest.
+			await expect( activeThumbnail ).toHaveCSS(
+				'background-color',
+				'rgba(0, 0, 0, 0.2)'
+			);
+			await expect( activeThumbnail ).toHaveCSS(
+				'filter',
+				'brightness(0.8)'
+			);
+			await expect( inactiveThumbnail ).toHaveCSS(
+				'background-color',
+				'rgba(0, 0, 0, 0)'
+			);
 		} );
 	} );
 
