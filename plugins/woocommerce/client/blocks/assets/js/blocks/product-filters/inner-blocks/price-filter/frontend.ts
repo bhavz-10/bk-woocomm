@@ -173,8 +173,6 @@ const productFilterPriceStore = {
 				'min',
 				isRange ? Math.min( price, state.maxPrice - 1 ) : price
 			);
-			// Snap the range handle back when its value is rejected; the state
-			// binding alone does not re-render it.
 			if ( isRange ) {
 				e.target.value = String( state.minPrice );
 			}
@@ -186,8 +184,6 @@ const productFilterPriceStore = {
 				'max',
 				isRange ? Math.max( price, state.minPrice + 1 ) : price
 			);
-			// Snap the range handle back when its value is rejected; the state
-			// binding alone does not re-render it.
 			if ( isRange ) {
 				e.target.value = String( state.maxPrice );
 			}
